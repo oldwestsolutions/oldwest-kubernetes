@@ -1,0 +1,48 @@
+# OldWest Platform — Local Development Stack
+
+services:
+  web:
+    image: oldwest/web:dev
+    build:
+      context: ../oldwest-web
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://api:4000
+    depends_on:
+      - api
+
+  api:
+    image: oldwest/api:dev
+    build:
+      context: ../oldwest-api
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgres://oldwest:oldwest@postgres:5432/oldwest
+      REDIS_URL: redis://redis:6379
+      ETHERBRANCH_API_URL: https://api.etherbranch.io
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oldwest
+      POSTGRES_PASSWORD: oldwest
+      POSTGRES_DB: oldwest
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  search:
+    image: oldwest/search:dev
+    build:
+      context: ../oldwest-search
+    ports:
+      - "7700:7700"
